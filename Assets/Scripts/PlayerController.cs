@@ -1,8 +1,8 @@
 ﻿using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using TMPro; 
+using TMPro;
+using UnityEngine.Networking;
 
 public class PlayerController : MonoBehaviour
 {
@@ -11,61 +11,114 @@ public class PlayerController : MonoBehaviour
     private float movementY;
     public float speed = 0;
     private int count;
-    public TextMeshProUGUI countText; // ref to UI text component
-    public GameObject winTextObject; 
 
-    // Start is called before the first frame update
-    // check every frame for player input
-    // apply that to player game object as movement
-    // fixed update <= called just before physics calculations
+    [Header("UI References")]
+    public TextMeshProUGUI countText;      // Reference to the UI text
+    public GameObject winTextObject;       // Reference to the "You Win" text object
+
+    [Header("Player Info UI")]
+    public TextMeshProUGUI playerNameText; // 🧠 New: Text field to show player name
+
+    [Header("Leaderboard Settings")]
+    public string leaderboardURL = "https://your-leaderboard-api.com/api/scores"; // Replace with your endpoint URL
+
+    private string playerName; // 🧠 Store loaded name here
+
     void Start()
     {
-        count = 0; //sets initial count to zero
+        count = 0;
         rb = GetComponent<Rigidbody>();
 
-        setCountText();
+        // 🧠 Load the saved player name (fallback = "Anonymous")
+        playerName = PlayerPrefs.GetString("PlayerName", "Anonymous");
 
+        // 🧠 Display it on screen
+        if (playerNameText != null)
+        {
+            playerNameText.text = "Player: " + playerName;
+        }
+
+        SetCountText();
         winTextObject.SetActive(false);
     }
 
     void OnMove(InputValue movementVal)
     {
-        //getting input value from player
-        // gets vector 2 data from movement value and stores it into the vector2 variable = movementVector
+        // Get player movement input (Vector2)
         Vector2 movementVector = movementVal.Get<Vector2>();
         movementX = movementVector.x;
         movementY = movementVector.y;
-
-    }
-
-    void setCountText()
-    {
-        countText.text = "Count: " + count.ToString();
-
-        if(count >= 12)
-        {
-            winTextObject.SetActive(true);
-        }
     }
 
     void FixedUpdate()
     {
+        // Apply physics movement
         Vector3 movement = new Vector3(movementX, 0.0f, movementY);
         rb.AddForce(movement * speed);
     }
 
     private void OnTriggerEnter(Collider other)
     {
+        // Check if collided with a "PickUp" object
         if (other.gameObject.CompareTag("PickUp"))
         {
-            //if the game object has a pickup tag, set active status to false
             other.gameObject.SetActive(false);
-            
-            //every time "coin" gets picked up add 1 to the count
             count += 1;
-
-            setCountText();
+            SetCountText();
         }
+    }
 
+    void SetCountText()
+    {
+        countText.text = "Count: " + count.ToString();
+
+        // Check win condition
+        if (count >= 12)
+        {
+            winTextObject.SetActive(true);
+            StartCoroutine(SendScoreToLeaderboard(playerName, count));
+        }
+    }
+
+    IEnumerator SendScoreToLeaderboard(string playerName, int score)
+    {
+        // Prepare JSON payload
+        ScoreData data = new ScoreData(playerName, score);
+        string jsonData = JsonUtility.ToJson(data);
+
+        // Create a POST request
+        UnityWebRequest request = new UnityWebRequest(leaderboardURL, "POST");
+        byte[] bodyRaw = System.Text.Encoding.UTF8.GetBytes(jsonData);
+        request.uploadHandler = new UploadHandlerRaw(bodyRaw);
+        request.downloadHandler = new DownloadHandlerBuffer();
+        request.SetRequestHeader("Content-Type", "application/json");
+
+        Debug.Log($"Sending score: {playerName} - {score}");
+
+        // Send the request and wait for response
+        yield return request.SendWebRequest();
+
+        if (request.result == UnityWebRequest.Result.Success)
+        {
+            Debug.Log("✅ Score successfully sent to leaderboard!");
+        }
+        else
+        {
+            Debug.LogError("❌ Error sending score: " + request.error);
+        }
+    }
+
+    // Helper class for JSON conversion
+    [System.Serializable]
+    public class ScoreData
+    {
+        public string playerName;
+        public int score;
+
+        public ScoreData(string name, int s)
+        {
+            playerName = name;
+            score = s;
+        }
     }
 }

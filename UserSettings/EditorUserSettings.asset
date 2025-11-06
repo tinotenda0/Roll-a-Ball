@@ -6,10 +6,13 @@ EditorUserSettings:
   serializedVersion: 4
   m_ConfigSettings:
     RecentlyUsedSceneGuid-0:
-      value: 0755025053500d0c0958592613215e44144e1b7b2f717e60782d4d66b6b06339
+      value: 5a09020253575e080858597013730a444716192e74297435792c1f65b2e46d6f
       flags: 0
     RecentlyUsedSceneGuid-1:
-      value: 5a09020253575e080858597013730a444716192e74297435792c1f65b2e46d6f
+      value: 5605555107055a0a5f575d71437a084447164d727b2b77352c2a1e6be7e3653c
+      flags: 0
+    RecentlyUsedSceneGuid-2:
+      value: 0755025053500d0c0958592613215e44144e1b7b2f717e60782d4d66b6b06339
       flags: 0
     vcSharedLogLevel:
       value: 0d5e400f0650

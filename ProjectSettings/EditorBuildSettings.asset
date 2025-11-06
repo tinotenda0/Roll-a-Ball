@@ -9,6 +9,10 @@ EditorBuildSettings:
     path: Assets/Templates/Scenes/SampleScene.unity
     guid: d1c3109bdb54ad54c8a2b2838528e640
   - enabled: 1
+    path: Assets/Scenes/PlayerName.unity
+    guid: 54a7b031291339741a587c1eacc8ec1d
+  - enabled: 1
     path: Assets/Scenes/MiniGame.unity
     guid: dd666ed7d65dcba4b9c1c9805d05407a
   m_configObjects: {}
+  m_UseUCBPForAssetBundles: 0
